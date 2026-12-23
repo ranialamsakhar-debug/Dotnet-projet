@@ -1,0 +1,108 @@
+@model WebApplication8.ViewModels.MesSessionsViewModel
+
+@{
+    ViewData["Title"] = "Mes sessions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Mes sessions</h1>
+    <a asp-controller="Intervenants" asp-action="MonProfil" class="btn btn-outline-primary">Mon profil</a>
+</div>
+
+@if (Model.Intervenant == null)
+{
+    <div class="alert alert-warning">
+        Aucun profil intervenant n'est encore associé à votre compte utilisateur.
+        <a asp-controller="Intervenants" asp-action="MonProfil" class="alert-link">Compléter mon profil intervenant</a>.
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        Intervenant : <strong>@Model.Intervenant.Prenom @Model.Intervenant.Nom</strong> (@Model.Intervenant.Etablissement)
+    </p>
+
+    <form asp-action="MesSessions" method="get" class="card card-body bg-light mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="conferenceId" class="form-label">Filtrer par conférence</label>
+                <select id="conferenceId" name="conferenceId" asp-items="Model.ConferencesDisponibles" class="form-select">
+                    <option value="">-- Toutes mes conférences --</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+                <a asp-action="MesSessions" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Sessions.Any())
+    {
+        <div class="alert alert-info">
+            Aucune session ne vous est assignée pour le moment.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Session</th>
+                        <th>Conférence</th>
+                        <th>Date et horaire</th>
+                        <th>Salle</th>
+                        <th>Co-intervenants</th>
+                        <th class="text-end">Programme</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model.Sessions)
+                    {
+                        var coIntervenants = session.Intervenants
+                            .Where(i => i.Id != Model.Intervenant.Id)
+                            .OrderBy(i => i.Nom)
+                            .ThenBy(i => i.Prenom)
+                            .Select(i => $"{i.Prenom} {i.Nom}")
+                            .ToList();
+
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@session.Titre</div>
+                                <small class="text-muted">@session.Description</small>
+                            </td>
+                            <td>@session.Conference?.Titre</td>
+                            <td>
+                                @session.Debut.ToString("dd/MM/yyyy")<br />
+                                <span class="text-primary fw-semibold">@session.Debut.ToString("HH:mm") - @session.Fin.ToString("HH:mm")</span>
+                            </td>
+                            <td>
+                                @session.Salle?.Nom
+                                @if (!string.IsNullOrWhiteSpace(session.Salle?.Emplacement))
+                                {
+                                    <br /><small class="text-muted">@session.Salle.Emplacement</small>
+                                }
+                            </td>
+                            <td>
+                                @if (coIntervenants.Any())
+                                {
+                                    @string.Join(", ", coIntervenants)
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Aucun</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Programme" asp-action="Index" asp-route-id="@session.ConferenceId" class="btn btn-sm btn-outline-info">
+                                    Voir le programme
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

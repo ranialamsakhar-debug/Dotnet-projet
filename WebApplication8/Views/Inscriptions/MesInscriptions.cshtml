@@ -1,0 +1,147 @@
+@model WebApplication8.ViewModels.MesInscriptionsViewModel
+
+@{
+    ViewData["Title"] = "Mes inscriptions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Mes inscriptions</h1>
+    <a asp-controller="Conferences" asp-action="Index" class="btn btn-outline-secondary">Voir toutes les conférences</a>
+</div>
+
+@if (!Model.Inscriptions.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez encore aucune inscription enregistrée.
+    </div>
+}
+else
+{
+    <div class="table-responsive mb-5">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Conférence</th>
+                    <th>Dates</th>
+                    <th>Lieu</th>
+                    <th>Date d'inscription</th>
+                    <th>Statut</th>
+                    <th>Présence</th>
+                    <th>Places restantes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Inscriptions)
+                {
+                    var insc = item.Inscription;
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-controller="Conferences" asp-action="Details" asp-route-id="@insc.ConferenceId">
+                                @insc.Conference.Titre
+                            </a>
+                        </td>
+                        <td>
+                            @insc.Conference.DateDebut.ToString("dd/MM/yyyy") - @insc.Conference.DateFin.ToString("dd/MM/yyyy")
+                        </td>
+                        <td>@insc.Conference.Lieu</td>
+                        <td>@insc.DateInscription.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge @StatutInscriptionHelper.GetBadgeClass(insc.Statut)">
+                                @StatutInscriptionHelper.GetLibelle(insc.Statut)
+                            </span>
+                        </td>
+                        <td>
+                            @if (insc.EstPresent)
+                            {
+                                <span class="badge bg-success">Présent</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Non validée</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @(item.PlacesRestantes > 0 ? "bg-info text-dark" : "bg-danger")">
+                                @item.PlacesRestantes place(s)
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Programme" asp-action="Index" asp-route-id="@insc.ConferenceId" class="btn btn-sm btn-outline-info">
+                                Programme
+                            </a>
+                            @if (item.PeutTelechargerAttestation)
+                            {
+                                <a asp-controller="Attestations" asp-action="Telecharger" asp-route-inscriptionId="@insc.Id" class="btn btn-sm btn-success">
+                                    Attestation PDF
+                                </a>
+                            }
+                            @if (item.PeutAnnuler)
+                            {
+                                <form asp-action="Annuler" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@insc.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="mb-3">Conférences publiées disponibles</h2>
+@if (!Model.ConferencesPubliees.Any())
+{
+    <div class="alert alert-secondary">
+        Aucune conférence publiée n'est actuellement ouverte aux inscriptions.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach (var confItem in Model.ConferencesPubliees)
+        {
+            var conf = confItem.Conference;
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@conf.Titre</h5>
+                            <span class="badge @(confItem.PlacesRestantes > 0 ? "bg-info text-dark" : "bg-danger")">
+                                @confItem.PlacesRestantes / @conf.CapaciteMax place(s) restante(s)
+                            </span>
+                        </div>
+                        <h6 class="card-subtitle text-muted mb-2">@conf.Theme — @conf.Lieu</h6>
+                        <p class="card-text small mb-3">
+                            Du @conf.DateDebut.ToString("dd/MM/yyyy HH:mm") au @conf.DateFin.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                        <div class="d-flex gap-2">
+                            @if (confItem.DejaInscrit)
+                            {
+                                <span class="badge bg-secondary align-self-center">Déjà inscrit(e)</span>
+                            }
+                            else if (confItem.PlacesRestantes <= 0)
+                            {
+                                <span class="badge bg-danger align-self-center">Complet</span>
+                            }
+                            else
+                            {
+                                <form asp-action="SInscrire" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="conferenceId" value="@conf.Id" />
+                                    <button type="submit" class="btn btn-primary btn-sm">S'inscrire</button>
+                                </form>
+                            }
+                            <a asp-controller="Programme" asp-action="Index" asp-route-id="@conf.Id" class="btn btn-outline-secondary btn-sm">
+                                Programme
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

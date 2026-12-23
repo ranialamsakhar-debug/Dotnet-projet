@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="hero-banner p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-badge mb-3">
+                <i class="bi bi-stars"></i>
+                Plateforme officielle de gestion événementielle
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Organisez et vivez vos conférences et séminaires en toute simplicité
+            </h1>
+            <p class="lead text-white-50 mb-4">
+                Consultez les conférences publiées, explorez les programmes détaillés par jour et par salle,
+                inscrivez-vous en ligne et téléchargez vos attestations officielles en PDF.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Conferences" asp-action="Index" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+                    <i class="bi bi-calendar-event me-2"></i>Parcourir les conférences
+                </a>
+                <a asp-controller="Programme" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-clock-history me-2"></i>Voir les programmes
+                </a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-info btn-lg px-4 text-white border-info">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5 text-center d-none d-lg-block">
+            <img src="~/images/banniere.png" alt="Conférences et Séminaires" class="hero-banner-img" />
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 feature-card overflow-hidden">
+            <img src="~/images/conf-ia.png" alt="Programmes" class="card-cover-img" />
+            <div class="card-body p-4">
+                <div class="feature-icon bg-primary-subtle text-primary mb-3">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <h3 class="h5 fw-bold">Programmes structurés</h3>
+                <p class="text-muted mb-3">
+                    Retrouvez chaque conférence organisée jour par jour et triée par horaire, avec filtres par salle et intervenant.
+                </p>
+                <a asp-controller="Programme" asp-action="Index" class="text-decoration-none fw-semibold">
+                    Explorer les programmes <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 feature-card overflow-hidden">
+            <img src="~/images/conf-cloud.png" alt="Inscriptions" class="card-cover-img" />
+            <div class="card-body p-4">
+                <div class="feature-icon bg-success-subtle text-success mb-3">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h3 class="h5 fw-bold">Inscriptions en ligne</h3>
+                <p class="text-muted mb-3">
+                    Suivez les places restantes en temps réel, réservez votre place aux conférences publiées et gérez vos inscriptions.
+                </p>
+                @if (User.IsInRole("Participant"))
+                {
+                    <a asp-controller="Inscriptions" asp-action="MesInscriptions" class="text-decoration-none fw-semibold text-success">
+                        Accéder à mes inscriptions <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Conferences" asp-action="Index" class="text-decoration-none fw-semibold text-success">
+                        Découvrir les conférences <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 feature-card overflow-hidden">
+            <img src="~/images/attestation1.png" alt="Attestations PDF" class="card-cover-img" />
+            <div class="card-body p-4">
+                <div class="feature-icon bg-info-subtle text-info mb-3">
+                    <i class="bi bi-award"></i>
+                </div>
+                <h3 class="h5 fw-bold">Attestations PDF</h3>
+                <p class="text-muted mb-3">
+                    Téléchargez vos attestations de participation numérotées dès que votre présence est validée et l'événement terminé.
+                </p>
+                @if (User.IsInRole("Participant"))
+                {
+                    <a asp-controller="Attestations" asp-action="Index" class="text-decoration-none fw-semibold text-info">
+                        Mes attestations <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="text-decoration-none fw-semibold text-info">
+                        Créer un compte <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

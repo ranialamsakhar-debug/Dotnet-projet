@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Accès refusé";
+}
+
+<div class="alert alert-danger mt-4">
+    <h1 class="h4">Accès refusé</h1>
+    <p class="mb-0">
+        Vous n'avez pas les autorisations nécessaires pour accéder à cette ressource.
+    </p>
+</div>
+
+<a asp-controller="Conferences" asp-action="Index" class="btn btn-primary">
+    Retour aux conférences
+</a>

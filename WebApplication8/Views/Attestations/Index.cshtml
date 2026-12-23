@@ -1,0 +1,96 @@
+@model WebApplication8.ViewModels.MesAttestationsViewModel
+
+@{
+    ViewData["Title"] = "Mes attestations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <img src="~/images/attestation1.png" alt="Attestation" style="width: 56px; height: 56px; object-fit: cover; border-radius: 12px;" class="border shadow-sm" />
+        <h1 class="mb-0">Mes attestations de participation</h1>
+    </div>
+    <a asp-controller="Inscriptions" asp-action="MesInscriptions" class="btn btn-outline-secondary">Mes inscriptions</a>
+</div>
+
+<p class="text-muted">
+    Une attestation PDF est disponible uniquement lorsque votre inscription est <strong>confirmée</strong>,
+    votre <strong>présence est validée</strong> et la conférence est <strong>terminée</strong>.
+</p>
+
+@if (!Model.Elements.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez aucune inscription active pour le moment.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Conférence</th>
+                    <th>Dates</th>
+                    <th>Inscription</th>
+                    <th>Présence</th>
+                    <th>Statut conférence</th>
+                    <th>Numéro d'attestation</th>
+                    <th class="text-end">Téléchargement</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Elements)
+                {
+                    var insc = item.Inscription;
+                    <tr>
+                        <td class="fw-semibold">@insc.Conference.Titre</td>
+                        <td>@insc.Conference.DateDebut.ToString("dd/MM/yyyy") - @insc.Conference.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="badge @StatutInscriptionHelper.GetBadgeClass(insc.Statut)">
+                                @StatutInscriptionHelper.GetLibelle(insc.Statut)
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.EstPresent)
+                            {
+                                <span class="badge bg-success">Présent</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Non validée</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @StatutConferenceHelper.GetBadgeClass(insc.Conference.Statut)">
+                                @StatutConferenceHelper.GetLibelle(insc.Conference.Statut)
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.Attestation != null)
+                            {
+                                <code>@item.Attestation.Numero</code><br />
+                                <small class="text-muted">Émise le @item.Attestation.DateGeneration.ToString("dd/MM/yyyy")</small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Non générée</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (item.EstEligible)
+                            {
+                                <a asp-action="Telecharger" asp-route-inscriptionId="@insc.Id" class="btn btn-sm btn-primary">
+                                    Télécharger PDF
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Conditions non réunies</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

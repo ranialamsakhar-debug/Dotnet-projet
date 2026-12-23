@@ -1,0 +1,62 @@
+@model WebApplication8.Models.Session
+
+@{
+    ViewData["Title"] = "Détails de la session";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">@Model.Titre</h1>
+    <div class="d-flex gap-2">
+        <a asp-controller="Affectations" asp-action="Index" asp-route-sessionId="@Model.Id" class="btn btn-primary">Gérer les affectations</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Supprimer</a>
+        <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Conférence</dt>
+            <dd class="col-sm-9">
+                @Model.Conference?.Titre
+                @if (Model.Conference != null)
+                {
+                    <small class="text-muted">
+                        (du @Model.Conference.DateDebut.ToString("dd/MM/yyyy HH:mm") au @Model.Conference.DateFin.ToString("dd/MM/yyyy HH:mm"))
+                    </small>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Salle</dt>
+            <dd class="col-sm-9">@Model.Salle?.Nom (@Model.Salle?.Emplacement)</dd>
+
+            <dt class="col-sm-3">Début</dt>
+            <dd class="col-sm-9">@Model.Debut.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+            <dt class="col-sm-3">Fin</dt>
+            <dd class="col-sm-9">@Model.Fin.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+        </dl>
+    </div>
+</div>
+
+<h3>Intervenants associés (@Model.Intervenants.Count)</h3>
+@if (!Model.Intervenants.Any())
+{
+    <p class="text-muted">Aucun intervenant n'est assigné à cette session.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var intervenant in Model.Intervenants.OrderBy(i => i.Nom).ThenBy(i => i.Prenom))
+        {
+            <li class="list-group-item">
+                <strong>@intervenant.Prenom @intervenant.Nom</strong> — @intervenant.Etablissement
+                <span class="text-muted">(@intervenant.Email)</span>
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,51 @@
+@model WebApplication8.Models.Conference
+
+@{
+    ViewData["Title"] = "Supprimer la conférence";
+}
+
+<h1>Supprimer la conférence</h1>
+<div class="alert alert-warning">
+    Êtes-vous sûr de vouloir supprimer définitivement cette conférence ?
+</div>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Titre</dt>
+            <dd class="col-sm-9">@Model.Titre</dd>
+
+            <dt class="col-sm-3">Thème</dt>
+            <dd class="col-sm-9">@Model.Theme</dd>
+
+            <dt class="col-sm-3">Date de début</dt>
+            <dd class="col-sm-9">@Model.DateDebut.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Date de fin</dt>
+            <dd class="col-sm-9">@Model.DateFin.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Lieu</dt>
+            <dd class="col-sm-9">@Model.Lieu</dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">
+                <span class="badge @StatutConferenceHelper.GetBadgeClass(Model.Statut)">
+                    @StatutConferenceHelper.GetLibelle(Model.Statut)
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Sessions / Inscriptions</dt>
+            <dd class="col-sm-9">@Model.Sessions.Count session(s), @Model.Inscriptions.Count inscription(s)</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+    </div>
+</form>

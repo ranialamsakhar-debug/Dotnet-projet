@@ -1,0 +1,117 @@
+@model WebApplication8.ViewModels.ConferenceIndexViewModel
+
+@{
+    ViewData["Title"] = "Conférences";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            <i class="bi bi-calendar-event text-primary me-2"></i>Conférences et séminaires
+        </h1>
+        <p class="text-muted mb-0">Découvrez les événements disponibles et consultez leurs programmes.</p>
+    </div>
+    @if (Model.EstAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle conférence
+        </a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="card card-body bg-white mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="rechercheTitre" class="form-label">Recherche par titre</label>
+            <input type="text" id="rechercheTitre" name="rechercheTitre" value="@Model.RechercheTitre"
+                   class="form-control" placeholder="Ex. : Intelligence Artificielle" />
+        </div>
+        <div class="col-md-3">
+            <label for="theme" class="form-label">Thème</label>
+            <select id="theme" name="theme" asp-items="Model.ThemesDisponibles" class="form-select">
+                <option value="">-- Tous les thèmes --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="dateFiltre" class="form-label">Date</label>
+            <input type="date" id="dateFiltre" name="dateFiltre"
+                   value="@(Model.DateFiltre?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label for="statut" class="form-label">Statut</label>
+            <select id="statut" name="statut" asp-items="Model.StatutsDisponibles" class="form-select">
+                <option value="">-- Tous les statuts --</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Conferences.Any())
+{
+    <div class="alert alert-info">
+        Aucune conférence ne correspond aux critères sélectionnés.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Thème</th>
+                    <th>Date de début</th>
+                    <th>Date de fin</th>
+                    <th>Lieu</th>
+                    <th>Capacité</th>
+                    <th>Places restantes</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Conferences)
+                {
+                    var placesOccupees = item.Inscriptions.Count(i => i.Statut != (int)StatutInscription.Annulee);
+                    var placesRestantes = Math.Max(0, item.CapaciteMax - placesOccupees);
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@ConferenceMediaHelper.GetImagePathForTheme(item.Theme)" alt="@item.Theme" class="thumb-table" />
+                                <span class="fw-semibold">@item.Titre</span>
+                            </div>
+                        </td>
+                        <td>@item.Theme</td>
+                        <td>@item.DateDebut.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.DateFin.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.Lieu</td>
+                        <td>@item.CapaciteMax</td>
+                        <td>
+                            <span class="badge @(placesRestantes > 0 ? "bg-info text-dark" : "bg-danger")">
+                                @placesRestantes
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge @StatutConferenceHelper.GetBadgeClass(item.Statut)">
+                                @StatutConferenceHelper.GetLibelle(item.Statut)
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Programme" asp-action="Index" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Programme</a>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Détails</a>
+                            @if (Model.EstAdmin)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Modifier</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

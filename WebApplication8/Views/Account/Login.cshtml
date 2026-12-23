@@ -1,0 +1,62 @@
+@model WebApplication8.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<div class="auth-wrapper">
+    <div class="col-12 col-sm-9 col-md-7 col-lg-5">
+        <div class="card auth-card">
+            <div class="auth-header">
+                <div class="auth-logo-box">
+                    <img src="~/images/logo.png" alt="Logo ConférencesPro" class="auth-logo" />
+                </div>
+                <h1 class="h3 fw-bold mb-1">Bienvenue sur ConférencesPro</h1>
+                <p class="mb-0 small text-muted">Connectez-vous à votre espace personnel</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Identifiant" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Identifiant" class="form-control" autocomplete="username" placeholder="exemple@domaine.com" />
+                        </div>
+                        <span asp-validation-for="Identifiant" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MotDePasse" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" placeholder="Votre mot de passe" />
+                        </div>
+                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="SeSouvenirDeMoi" class="form-check-input" />
+                        <label asp-for="SeSouvenirDeMoi" class="form-check-label text-muted"></label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <span class="text-muted">Pas encore de compte ?</span>
+                <a asp-action="Register" class="fw-semibold text-decoration-none ms-1">Créer un compte</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,42 @@
+@model WebApplication8.Models.Intervenant
+
+@{
+    ViewData["Title"] = "Supprimer l'intervenant";
+}
+
+<h1>Supprimer l'intervenant</h1>
+<div class="alert alert-warning">
+    Êtes-vous sûr de vouloir supprimer définitivement cet intervenant ?
+    @if (Model.Sessions.Any())
+    {
+        <span>Il sera également retiré de ses @Model.Sessions.Count session(s) associée(s).</span>
+    }
+</div>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Nom complet</dt>
+            <dd class="col-sm-9">@Model.Prenom @Model.Nom</dd>
+
+            <dt class="col-sm-3">Adresse e-mail</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Établissement</dt>
+            <dd class="col-sm-9">@Model.Etablissement</dd>
+
+            <dt class="col-sm-3">Sessions assignées</dt>
+            <dd class="col-sm-9">@Model.Sessions.Count session(s)</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+    </div>
+</form>

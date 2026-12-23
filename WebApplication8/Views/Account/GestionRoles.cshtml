@@ -1,0 +1,85 @@
+@model WebApplication8.ViewModels.GestionRolesViewModel
+
+@{
+    ViewData["Title"] = "Gestion des utilisateurs et rôles";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Gestion des utilisateurs et rôles</h1>
+    <a asp-controller="Conferences" asp-action="Index" class="btn btn-outline-secondary">Retour</a>
+</div>
+
+@if (!Model.Utilisateurs.Any())
+{
+    <div class="alert alert-info">
+        Aucun utilisateur enregistré dans la base.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>E-mail</th>
+                    <th>Rôles actuels</th>
+                    <th>Attribuer un rôle</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Utilisateurs)
+                {
+                    var rolesManquants = Model.TousLesRoles.Except(user.RolesActuels).ToList();
+                    <tr>
+                        <td class="fw-semibold">@user.NomComplet</td>
+                        <td>@user.Email</td>
+                        <td>
+                            @if (!user.RolesActuels.Any())
+                            {
+                                <span class="text-muted">Aucun rôle</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var role in user.RolesActuels)
+                                    {
+                                        <form asp-action="RetirerRole" method="post" class="d-inline-flex align-items-center gap-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@user.UserId" />
+                                            <input type="hidden" name="role" value="@role" />
+                                            <span class="badge bg-primary">@role</span>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1" title="Retirer ce rôle">
+                                                &times;
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if (rolesManquants.Any())
+                            {
+                                <form asp-action="AttribuerRole" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <select name="role" class="form-select form-select-sm w-auto">
+                                        @foreach (var r in rolesManquants)
+                                        {
+                                            <option value="@r">@r</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Ajouter</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Tous les rôles attribués</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

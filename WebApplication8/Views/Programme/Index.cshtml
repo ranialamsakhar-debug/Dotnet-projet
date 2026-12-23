@@ -1,0 +1,157 @@
+@model WebApplication8.ViewModels.ProgrammeConferenceViewModel
+
+@{
+    ViewData["Title"] = Model.Conference != null
+        ? $"Programme - {Model.Conference.Titre}"
+        : "Programmes des conférences";
+}
+
+@if (Model.Conference == null)
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Programmes des conférences</h1>
+        <a asp-controller="Conferences" asp-action="Index" class="btn btn-outline-secondary">Liste des conférences</a>
+    </div>
+
+    @if (!Model.ConferencesDisponibles.Any())
+    {
+        <div class="alert alert-info">
+            Aucune conférence publique n'est disponible pour le moment.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            @foreach (var conf in Model.ConferencesDisponibles)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm overflow-hidden feature-card">
+                        <img src="@ConferenceMediaHelper.GetImagePathForTheme(conf.Theme)" alt="@conf.Theme" class="card-cover-img" />
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@conf.Titre</h5>
+                                <span class="badge @StatutConferenceHelper.GetBadgeClass(conf.Statut)">
+                                    @StatutConferenceHelper.GetLibelle(conf.Statut)
+                                </span>
+                            </div>
+                            <h6 class="card-subtitle text-muted mb-2">@conf.Theme</h6>
+                            <p class="card-text small mb-1">
+                                <strong>Dates :</strong> du @conf.DateDebut.ToString("dd/MM/yyyy HH:mm") au @conf.DateFin.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                            <p class="card-text small mb-3">
+                                <strong>Lieu :</strong> @conf.Lieu
+                            </p>
+                            <a asp-action="Index" asp-route-id="@conf.Id" class="btn btn-primary btn-sm">
+                                Consulter le programme
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="mb-1">Programme : @Model.Conference.Titre</h1>
+            <p class="text-muted mb-1">
+                <span class="badge @StatutConferenceHelper.GetBadgeClass(Model.Conference.Statut) me-2">
+                    @StatutConferenceHelper.GetLibelle(Model.Conference.Statut)
+                </span>
+                @Model.Conference.Theme — @Model.Conference.Lieu
+            </p>
+            <p class="text-muted small mb-0">
+                Du @Model.Conference.DateDebut.ToString("dd/MM/yyyy à HH:mm") au @Model.Conference.DateFin.ToString("dd/MM/yyyy à HH:mm")
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Conferences" asp-action="Details" asp-route-id="@Model.Conference.Id" class="btn btn-outline-info">
+                Détails de la conférence
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">Tous les programmes</a>
+        </div>
+    </div>
+
+    <form asp-action="Index" asp-route-id="@Model.Conference.Id" method="get" class="card card-body bg-light mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="jour" class="form-label">Filtrer par jour</label>
+                <select id="jour" name="jour" asp-items="Model.JoursDisponibles" class="form-select">
+                    <option value="">-- Tous les jours --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="salleId" class="form-label">Filtrer par salle</label>
+                <select id="salleId" name="salleId" asp-items="Model.SallesDisponibles" class="form-select">
+                    <option value="">-- Toutes les salles --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="intervenantId" class="form-label">Filtrer par intervenant</label>
+                <select id="intervenantId" name="intervenantId" asp-items="Model.IntervenantsDisponibles" class="form-select">
+                    <option value="">-- Tous les intervenants --</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+                <a asp-action="Index" asp-route-id="@Model.Conference.Id" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Jours.Any())
+    {
+        <div class="alert alert-info">
+            Aucune session ne correspond aux critères sélectionnés pour cette conférence.
+        </div>
+    }
+    else
+    {
+        @foreach (var groupeJour in Model.Jours)
+        {
+        <div class="card mb-4 shadow-sm overflow-hidden">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                <h4 class="mb-0 h5 fw-bold">
+                    <i class="bi bi-calendar-day me-2"></i>@groupeJour.LibelleJour
+                </h4>
+                <span class="badge bg-light text-dark">@groupeJour.Sessions.Count session(s)</span>
+            </div>
+                <div class="list-group list-group-flush">
+                    @foreach (var session in groupeJour.Sessions)
+                    {
+                        <div class="list-group-item py-3">
+                            <div class="row align-items-start g-2">
+                                <div class="col-md-2 fw-bold text-primary">
+                                    @session.Debut.ToString("HH:mm") - @session.Fin.ToString("HH:mm")
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="mb-1">@session.Titre</h5>
+                                    <p class="mb-1 text-muted">@session.Description</p>
+                                    @if (session.Intervenants.Any())
+                                    {
+                                        <div class="small">
+                                            <strong>Intervenant(s) :</strong> @string.Join(" ; ", session.Intervenants)
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="small text-muted">Intervenant à confirmer</div>
+                                    }
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <span class="badge bg-secondary">@session.SalleNom</span>
+                                    @if (!string.IsNullOrWhiteSpace(session.SalleEmplacement))
+                                    {
+                                        <div class="small text-muted mt-1">@session.SalleEmplacement</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+}

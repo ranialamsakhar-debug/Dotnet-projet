@@ -1,0 +1,115 @@
+@model WebApplication8.ViewModels.AffectationsIndexViewModel
+
+@{
+    ViewData["Title"] = "Affectations des intervenants";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Affectations des intervenants aux sessions</h1>
+    <a asp-controller="Sessions" asp-action="Index" class="btn btn-outline-secondary">Retour aux sessions</a>
+</div>
+
+<div class="card mb-4 border-primary">
+    <div class="card-header bg-primary text-white">
+        Ajouter un intervenant à une session
+    </div>
+    <div class="card-body">
+        <form asp-action="Ajouter" method="post" class="row g-3 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="conferenceIdFiltre" value="@Model.ConferenceId" />
+            <input type="hidden" name="sessionIdFiltre" value="@Model.SessionId" />
+
+            <div class="col-md-5">
+                <label for="sessionId" class="form-label">Session</label>
+                <select id="sessionId" name="sessionId" asp-items="Model.SessionsDisponibles" class="form-select" required>
+                    <option value="">-- Sélectionner une session --</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label for="intervenantId" class="form-label">Intervenant</label>
+                <select id="intervenantId" name="intervenantId" asp-items="Model.IntervenantsDisponibles" class="form-select" required>
+                    <option value="">-- Sélectionner un intervenant --</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Affecter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body bg-light mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="conferenceId" class="form-label">Filtrer par conférence</label>
+            <select id="conferenceId" name="conferenceId" asp-items="Model.ConferencesDisponibles" class="form-select">
+                <option value="">-- Toutes les conférences --</option>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label for="sessionIdFiltreSelect" class="form-label">Filtrer par session</label>
+            <select id="sessionIdFiltreSelect" name="sessionId" asp-items="Model.SessionsDisponibles" class="form-select">
+                <option value="">-- Toutes les sessions --</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Sessions.Any())
+{
+    <div class="alert alert-info">
+        Aucune session ne correspond aux critères sélectionnés.
+    </div>
+}
+else
+{
+    @foreach (var session in Model.Sessions)
+    {
+        <div class="card mb-3 shadow-sm">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>@session.Titre</strong>
+                    <span class="text-muted ms-2">(@session.Conference?.Titre)</span>
+                </div>
+                <div class="small text-muted">
+                    @session.Debut.ToString("dd/MM/yyyy HH:mm") - @session.Fin.ToString("HH:mm")
+                    | Salle : <strong>@session.Salle?.Nom</strong>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (!session.Intervenants.Any())
+                {
+                    <p class="text-muted mb-0">Aucun intervenant affecté à cette session.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var intervenant in session.Intervenants.OrderBy(i => i.Nom).ThenBy(i => i.Prenom))
+                        {
+                            <div class="border rounded px-3 py-2 d-inline-flex align-items-center gap-2 bg-light">
+                                <span>
+                                    <strong>@intervenant.Prenom @intervenant.Nom</strong>
+                                    <small class="text-muted">(@intervenant.Etablissement)</small>
+                                </span>
+                                <form asp-action="Retirer" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="sessionId" value="@session.Id" />
+                                    <input type="hidden" name="intervenantId" value="@intervenant.Id" />
+                                    <input type="hidden" name="conferenceIdFiltre" value="@Model.ConferenceId" />
+                                    <input type="hidden" name="sessionIdFiltre" value="@Model.SessionId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Retirer de la session">
+                                        Retirer
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}

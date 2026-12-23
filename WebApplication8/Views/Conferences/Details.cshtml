@@ -1,0 +1,160 @@
+@using System.Security.Claims
+@model WebApplication8.Models.Conference
+
+@{
+    ViewData["Title"] = "Détails de la conférence";
+    var statutActuel = (StatutConference)Model.Statut;
+    var estAdmin = User.IsInRole("Admin");
+    var estParticipant = User.IsInRole("Participant");
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var placesOccupees = Model.Inscriptions.Count(i => i.Statut != (int)StatutInscription.Annulee);
+    var placesRestantes = Math.Max(0, Model.CapaciteMax - placesOccupees);
+    var inscriptionUtilisateur = !string.IsNullOrEmpty(userId)
+        ? Model.Inscriptions.FirstOrDefault(i => i.UserId == userId)
+        : null;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <img src="@ConferenceMediaHelper.GetImagePathForTheme(Model.Theme)" alt="@Model.Theme"
+             style="width: 76px; height: 56px; object-fit: cover; border-radius: 12px;" class="border shadow-sm" />
+        <div>
+            <h1 class="mb-1">@Model.Titre</h1>
+            <span class="badge @StatutConferenceHelper.GetBadgeClass(Model.Statut) fs-6">
+                @StatutConferenceHelper.GetLibelle(Model.Statut)
+            </span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Programme" asp-action="Index" asp-route-id="@Model.Id" class="btn btn-primary">Voir le programme</a>
+        @if (estAdmin)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Supprimer</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+</div>
+
+@if (estAdmin && (statutActuel == StatutConference.Brouillon || statutActuel == StatutConference.Publiee))
+{
+    <div class="card border-primary mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="fw-semibold">Actions rapides sur le statut :</span>
+            <div class="d-flex gap-2">
+                @if (statutActuel == StatutConference.Brouillon)
+                {
+                    <form asp-action="ChangerStatut" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="nouveauStatut" value="@((int)StatutConference.Publiee)" />
+                        <button type="submit" class="btn btn-success btn-sm">Publier la conférence</button>
+                    </form>
+                }
+                @if (statutActuel == StatutConference.Publiee)
+                {
+                    <form asp-action="ChangerStatut" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="nouveauStatut" value="@((int)StatutConference.Terminee)" />
+                        <button type="submit" class="btn btn-primary btn-sm">Marquer comme terminée</button>
+                    </form>
+                }
+                <form asp-action="ChangerStatut" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="nouveauStatut" value="@((int)StatutConference.Annulee)" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Annuler la conférence</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Thème</dt>
+            <dd class="col-sm-9">@Model.Theme</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Date de début</dt>
+            <dd class="col-sm-9">@Model.DateDebut.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+            <dt class="col-sm-3">Date de fin</dt>
+            <dd class="col-sm-9">@Model.DateFin.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+            <dt class="col-sm-3">Lieu</dt>
+            <dd class="col-sm-9">@Model.Lieu</dd>
+
+            <dt class="col-sm-3">Capacité maximale</dt>
+            <dd class="col-sm-9">
+                @Model.CapaciteMax places
+                — <span class="badge @(placesRestantes > 0 ? "bg-info text-dark" : "bg-danger")">@placesRestantes place(s) restante(s)</span>
+            </dd>
+        </dl>
+        @if (estParticipant && statutActuel == StatutConference.Publiee)
+        {
+            <hr />
+            @if (inscriptionUtilisateur != null)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <span>Statut de votre inscription :</span>
+                    <span class="badge @StatutInscriptionHelper.GetBadgeClass(inscriptionUtilisateur.Statut)">
+                        @StatutInscriptionHelper.GetLibelle(inscriptionUtilisateur.Statut)
+                    </span>
+                    <a asp-controller="Inscriptions" asp-action="MesInscriptions" class="btn btn-sm btn-outline-primary ms-2">
+                        Gérer mes inscriptions
+                    </a>
+                </div>
+            }
+            else if (placesRestantes <= 0)
+            {
+                <span class="badge bg-danger">Conférence complète</span>
+            }
+            else
+            {
+                <form asp-controller="Inscriptions" asp-action="SInscrire" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="conferenceId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Conferences", new { id = Model.Id })" />
+                    <button type="submit" class="btn btn-success">S'inscrire à cette conférence</button>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+<h3>Sessions prévues (@Model.Sessions.Count)</h3>
+@if (!Model.Sessions.Any())
+{
+    <p class="text-muted">Aucune session n'est encore associée à cette conférence.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Salle</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var session in Model.Sessions)
+                {
+                    <tr>
+                        <td>@session.Titre</td>
+                        <td>@session.Debut.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@session.Fin.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@session.Salle?.Nom</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

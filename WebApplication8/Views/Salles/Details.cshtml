@@ -1,0 +1,64 @@
+@model WebApplication8.Models.Salle
+
+@{
+    ViewData["Title"] = "Détails de la salle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <img src="~/images/salle.png" alt="Salle" style="width: 64px; height: 48px; object-fit: cover; border-radius: 10px;" class="border shadow-sm" />
+        <h1 class="mb-0">@Model.Nom</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Supprimer</a>
+        <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Nom</dt>
+            <dd class="col-sm-9">@Model.Nom</dd>
+
+            <dt class="col-sm-3">Emplacement</dt>
+            <dd class="col-sm-9">@Model.Emplacement</dd>
+
+            <dt class="col-sm-3">Capacité</dt>
+            <dd class="col-sm-9">@Model.Capacite places</dd>
+        </dl>
+    </div>
+</div>
+
+<h3>Sessions planifiées dans cette salle (@Model.Sessions.Count)</h3>
+@if (!Model.Sessions.Any())
+{
+    <p class="text-muted">Aucune session n'utilise actuellement cette salle.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Conférence</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var session in Model.Sessions)
+                {
+                    <tr>
+                        <td>@session.Titre</td>
+                        <td>@session.Conference?.Titre</td>
+                        <td>@session.Debut.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@session.Fin.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

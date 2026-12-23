@@ -1,0 +1,67 @@
+@model WebApplication8.Models.Salle
+
+@{
+    ViewData["Title"] = "Supprimer la salle";
+    bool estUtilisee = Model.Sessions.Any();
+}
+
+<h1>Supprimer la salle</h1>
+
+@if (estUtilisee)
+{
+    <div class="alert alert-danger">
+        Cette salle ne peut pas être supprimée car elle est utilisée par @Model.Sessions.Count session(s).
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        Êtes-vous sûr de vouloir supprimer définitivement cette salle ?
+    </div>
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Nom</dt>
+            <dd class="col-sm-9">@Model.Nom</dd>
+
+            <dt class="col-sm-3">Emplacement</dt>
+            <dd class="col-sm-9">@Model.Emplacement</dd>
+
+            <dt class="col-sm-3">Capacité</dt>
+            <dd class="col-sm-9">@Model.Capacite places</dd>
+
+            <dt class="col-sm-3">Sessions associées</dt>
+            <dd class="col-sm-9">@Model.Sessions.Count session(s)</dd>
+        </dl>
+    </div>
+</div>
+
+@if (estUtilisee)
+{
+    <h5>Sessions utilisant cette salle :</h5>
+    <ul class="list-group mb-4">
+        @foreach (var session in Model.Sessions)
+        {
+            <li class="list-group-item">
+                <strong>@session.Titre</strong>
+                (@session.Conference?.Titre) —
+                @session.Debut.ToString("dd/MM/yyyy HH:mm") au @session.Fin.ToString("dd/MM/yyyy HH:mm")
+            </li>
+        }
+    </ul>
+}
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="d-flex gap-2">
+        @if (!estUtilisee)
+        {
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+</form>

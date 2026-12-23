@@ -1,0 +1,44 @@
+@model WebApplication8.ViewModels.SalleFormViewModel
+
+@{
+    ViewData["Title"] = "Modifier la salle";
+}
+
+<h1>Modifier la salle</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Emplacement" class="form-label"></label>
+                <input asp-for="Emplacement" class="form-control" />
+                <span asp-validation-for="Emplacement" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Capacite" class="form-label"></label>
+                <input asp-for="Capacite" type="number" min="1" class="form-control" />
+                <span asp-validation-for="Capacite" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

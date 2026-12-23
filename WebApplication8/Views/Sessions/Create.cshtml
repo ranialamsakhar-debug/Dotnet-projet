@@ -1,0 +1,77 @@
+@model WebApplication8.ViewModels.SessionFormViewModel
+
+@{
+    ViewData["Title"] = "Créer une session";
+}
+
+<h1>Créer une session</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Titre" class="form-label"></label>
+                <input asp-for="Titre" class="form-control" />
+                <span asp-validation-for="Titre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ConferenceId" class="form-label"></label>
+                    <select asp-for="ConferenceId" asp-items="Model.ConferencesDisponibles" class="form-select">
+                        <option value="">-- Sélectionner une conférence --</option>
+                    </select>
+                    <span asp-validation-for="ConferenceId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SalleId" class="form-label"></label>
+                    <select asp-for="SalleId" asp-items="Model.SallesDisponibles" class="form-select">
+                        <option value="">-- Sélectionner une salle --</option>
+                    </select>
+                    <span asp-validation-for="SalleId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Debut" class="form-label"></label>
+                    <input asp-for="Debut" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="Debut" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Fin" class="form-label"></label>
+                    <input asp-for="Fin" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="Fin" class="text-danger"></span>
+                </div>
+            </div>
+
+            @if (Model.IntervenantsDisponibles.Any())
+            {
+                <div class="mb-3">
+                    <label asp-for="IntervenantIds" class="form-label"></label>
+                    <select asp-for="IntervenantIds" asp-items="Model.IntervenantsDisponibles" class="form-select" multiple size="5"></select>
+                    <span asp-validation-for="IntervenantIds" class="text-danger"></span>
+                    <div class="form-text">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs intervenants.</div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,84 @@
+@model WebApplication8.ViewModels.ConferenceFormViewModel
+
+@{
+    ViewData["Title"] = "Modifier la conférence";
+    var statutsDisponibles = ViewBag.StatutsDisponibles as List<SelectListItem> ?? new List<SelectListItem>();
+    var statutActuel = ViewBag.StatutActuel is StatutConference s ? s : Model.Statut;
+}
+
+<h1>Modifier la conférence</h1>
+<p class="text-muted">
+    Statut actuel :
+    <span class="badge @StatutConferenceHelper.GetBadgeClass((int)statutActuel)">
+        @StatutConferenceHelper.GetLibelle(statutActuel)
+    </span>
+    — Transitions autorisées : Brouillon → Publiée / Annulée ; Publiée → Terminée / Annulée.
+</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Titre" class="form-label"></label>
+                <input asp-for="Titre" class="form-control" />
+                <span asp-validation-for="Titre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Theme" class="form-label"></label>
+                <input asp-for="Theme" class="form-control" />
+                <span asp-validation-for="Theme" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DateDebut" class="form-label"></label>
+                    <input asp-for="DateDebut" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="DateDebut" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DateFin" class="form-label"></label>
+                    <input asp-for="DateFin" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="DateFin" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Lieu" class="form-label"></label>
+                    <input asp-for="Lieu" class="form-control" />
+                    <span asp-validation-for="Lieu" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="CapaciteMax" class="form-label"></label>
+                    <input asp-for="CapaciteMax" type="number" min="1" class="form-control" />
+                    <span asp-validation-for="CapaciteMax" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Statut" class="form-label"></label>
+                    <select asp-for="Statut" asp-items="statutsDisponibles" class="form-select"></select>
+                    <span asp-validation-for="Statut" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

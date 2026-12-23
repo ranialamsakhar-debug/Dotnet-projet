@@ -1,0 +1,53 @@
+@model WebApplication8.Models.Session
+
+@{
+    ViewData["Title"] = "Supprimer la session";
+}
+
+<h1>Supprimer la session</h1>
+<div class="alert alert-warning">
+    Êtes-vous sûr de vouloir supprimer définitivement cette session ?
+</div>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Titre</dt>
+            <dd class="col-sm-9">@Model.Titre</dd>
+
+            <dt class="col-sm-3">Conférence</dt>
+            <dd class="col-sm-9">@Model.Conference?.Titre</dd>
+
+            <dt class="col-sm-3">Salle</dt>
+            <dd class="col-sm-9">@Model.Salle?.Nom</dd>
+
+            <dt class="col-sm-3">Début</dt>
+            <dd class="col-sm-9">@Model.Debut.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Fin</dt>
+            <dd class="col-sm-9">@Model.Fin.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Intervenants</dt>
+            <dd class="col-sm-9">
+                @if (Model.Intervenants.Any())
+                {
+                    @string.Join(", ", Model.Intervenants.Select(i => $"{i.Prenom} {i.Nom}"))
+                }
+                else
+                {
+                    <span class="text-muted">Aucun</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+        <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+    </div>
+</form>

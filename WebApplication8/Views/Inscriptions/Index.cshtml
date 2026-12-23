@@ -1,0 +1,144 @@
+@model WebApplication8.ViewModels.InscriptionAdminIndexViewModel
+
+@{
+    ViewData["Title"] = "Gestion des inscriptions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Gestion des inscriptions</h1>
+    <a asp-controller="Conferences" asp-action="Index" class="btn btn-outline-secondary">Conférences</a>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body bg-light mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="recherche" class="form-label">Recherche (participant ou conférence)</label>
+            <input type="text" id="recherche" name="recherche" value="@Model.Recherche"
+                   class="form-control" placeholder="Nom, prénom, e-mail ou titre" />
+        </div>
+        <div class="col-md-3">
+            <label for="conferenceId" class="form-label">Conférence</label>
+            <select id="conferenceId" name="conferenceId" asp-items="Model.ConferencesDisponibles" class="form-select">
+                <option value="">-- Toutes les conférences --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="statut" class="form-label">Statut</label>
+            <select id="statut" name="statut" asp-items="Model.StatutsDisponibles" class="form-select">
+                <option value="">-- Tous --</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="estPresent" class="form-label">Présence</label>
+            <select id="estPresent" name="estPresent" class="form-select">
+                <option value="">-- Toutes --</option>
+                <option value="true" selected="@(Model.EstPresent == true ? "selected" : null)">Présent</option>
+                <option value="false" selected="@(Model.EstPresent == false ? "selected" : null)">Absent</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Inscriptions.Any())
+{
+    <div class="alert alert-info">
+        Aucune inscription ne correspond aux critères sélectionnés.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Conférence</th>
+                    <th>Date d'inscription</th>
+                    <th>Statut</th>
+                    <th>Présence</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Inscriptions)
+                {
+                    var statutActuel = (StatutInscription)item.Statut;
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.User?.Prenom @item.User?.Nom</div>
+                            <small class="text-muted">@(item.User?.Email ?? item.User?.UserName)</small>
+                        </td>
+                        <td>@item.Conference?.Titre</td>
+                        <td>@item.DateInscription.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge @StatutInscriptionHelper.GetBadgeClass(item.Statut)">
+                                @StatutInscriptionHelper.GetLibelle(item.Statut)
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.EstPresent)
+                            {
+                                <span class="badge bg-success">Présent</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Absent</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (statutActuel == StatutInscription.EnAttente)
+                            {
+                                <form asp-action="Confirmer" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="recherche" value="@Model.Recherche" />
+                                    <input type="hidden" name="conferenceId" value="@Model.ConferenceId" />
+                                    <input type="hidden" name="statut" value="@Model.Statut" />
+                                    <input type="hidden" name="estPresent" value="@Model.EstPresent" />
+                                    <button type="submit" class="btn btn-sm btn-success">Confirmer</button>
+                                </form>
+                                <form asp-action="Refuser" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="recherche" value="@Model.Recherche" />
+                                    <input type="hidden" name="conferenceId" value="@Model.ConferenceId" />
+                                    <input type="hidden" name="statut" value="@Model.Statut" />
+                                    <input type="hidden" name="estPresent" value="@Model.EstPresent" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Refuser</button>
+                                </form>
+                            }
+                            else if (statutActuel == StatutInscription.Confirmee)
+                            {
+                                <form asp-action="MarquerPresence" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="present" value="@(!item.EstPresent)" />
+                                    <input type="hidden" name="recherche" value="@Model.Recherche" />
+                                    <input type="hidden" name="conferenceId" value="@Model.ConferenceId" />
+                                    <input type="hidden" name="statut" value="@Model.Statut" />
+                                    <input type="hidden" name="estPresent" value="@Model.EstPresent" />
+                                    <button type="submit" class="btn btn-sm @(item.EstPresent ? "btn-outline-secondary" : "btn-outline-primary")">
+                                        @(item.EstPresent ? "Annuler présence" : "Marquer présent")
+                                    </button>
+                                </form>
+                                <form asp-action="Refuser" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="recherche" value="@Model.Recherche" />
+                                    <input type="hidden" name="conferenceId" value="@Model.ConferenceId" />
+                                    <input type="hidden" name="statut" value="@Model.Statut" />
+                                    <input type="hidden" name="estPresent" value="@Model.EstPresent" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

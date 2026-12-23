@@ -1,0 +1,104 @@
+@model WebApplication8.ViewModels.MonProfilIntervenantViewModel
+
+@{
+    ViewData["Title"] = "Mon profil intervenant";
+}
+
+<div class="d-flex align-items-center gap-3 mb-2">
+    <img src="~/images/avatar.png" alt="Mon profil" class="avatar-circle-lg" />
+    <h1 class="mb-0">Mon profil intervenant</h1>
+</div>
+<hr />
+
+@if (!Model.ProfilExiste)
+{
+    <div class="alert alert-info">
+        Votre fiche intervenant n'est pas encore enregistrée. Complétez le formulaire ci-dessous pour la créer.
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="MonProfil" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Etablissement" class="form-label"></label>
+                    <input asp-for="Etablissement" class="form-control" />
+                    <span asp-validation-for="Etablissement" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Biographie" class="form-label"></label>
+                <textarea asp-for="Biographie" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Biographie" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                @(Model.ProfilExiste ? "Mettre à jour mon profil" : "Créer mon profil")
+            </button>
+        </form>
+    </div>
+</div>
+
+@if (Model.ProfilExiste)
+{
+    <hr class="my-4" />
+    <h3>Mes sessions programmées (@Model.Sessions.Count)</h3>
+    @if (!Model.Sessions.Any())
+    {
+        <p class="text-muted">Aucune session ne vous est encore assignée.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Session</th>
+                        <th>Conférence</th>
+                        <th>Salle</th>
+                        <th>Début</th>
+                        <th>Fin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model.Sessions)
+                    {
+                        <tr>
+                            <td>@session.Titre</td>
+                            <td>@session.Conference?.Titre</td>
+                            <td>@session.Salle?.Nom</td>
+                            <td>@session.Debut.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@session.Fin.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
